@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="window_background">#FFF5F7F8</color>
+    <color name="icon_background_start">#FF1B2A4A</color>
+    <color name="icon_background_end">#FF0F3D3A</color>
+    <color name="icon_board">#FFFFFFFF</color>
+    <color name="icon_link">#FF0E9F6E</color>
+    <color name="icon_cut">#FFF2545B</color>
+    <color name="widget_surface">#E6222A38</color>
+    <color name="widget_text">#FFFFFFFF</color>
+</resources>

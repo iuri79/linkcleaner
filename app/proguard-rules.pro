@@ -1,0 +1,1 @@
+# Default project ProGuard rules. Minification is disabled for this app.

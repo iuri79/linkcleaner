@@ -1,0 +1,45 @@
+# Gradle
+.gradle/
+**/build/
+.kotlin/
+
+# Android
+local.properties
+*.apk
+*.aab
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Generated / local tools
+captures/
+.codegraph/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Release signing secrets - never commit
+keystore/
+keystore.properties
+*.jks
+*.keystore
+
+# Private documentation
+/wiki.md
+
+# Local Git artifacts
+.git-old/

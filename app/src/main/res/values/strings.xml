@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LinkCleaner</string>
+    <string name="clean_clipboard">Clean clipboard</string>
+
+    <string name="snackbar_nothing_to_clean">No YouTube or Instagram link to clean</string>
+    <string name="snackbar_clipboard_empty">Clipboard is empty</string>
+    <string name="snackbar_clipboard_denied">Android blocked clipboard access</string>
+
+    <plurals name="cleaned_links">
+        <item quantity="one">%d link cleaned</item>
+        <item quantity="other">%d links cleaned</item>
+    </plurals>
+
+    <string name="widget_label">Clean</string>
+    <string name="widget_status_cleaned">Cleaned</string>
+    <string name="widget_status_nothing_to_clean">All clean</string>
+    <string name="widget_status_clipboard_empty">Clipboard empty</string>
+    <string name="widget_status_clipboard_denied">Blocked</string>
+</resources>
