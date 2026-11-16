@@ -10,7 +10,7 @@ sealed interface CleanOutcome {
     /** The clipboard holds nothing, or nothing that can be read as text. */
     data object Empty : CleanOutcome
 
-    /** Text was read, but no YouTube/Instagram link in it carried a referral payload. */
+    /** Text was read, but no supported link in it carried a referral payload. */
     data object AlreadyClean : CleanOutcome
 
     /** Text was read and written back with the referral payloads removed. */

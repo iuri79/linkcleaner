@@ -3,7 +3,7 @@
     <string name="app_name">LinkCleaner</string>
     <string name="clean_clipboard">Clean clipboard</string>
 
-    <string name="snackbar_nothing_to_clean">No YouTube or Instagram link to clean</string>
+    <string name="snackbar_nothing_to_clean">No YouTube, Instagram, Spotify or X link to clean</string>
     <string name="snackbar_clipboard_empty">Clipboard is empty</string>
     <string name="snackbar_clipboard_denied">Android blocked clipboard access</string>
 

@@ -12,12 +12,22 @@ package com.linkcleaner.core
       `https://www.youtube.com/live/ZZ1g2nxoaJc`
       `https://www.youtube.com/watch?v=abc&t=42&si=HYoSlorx8rCcH-_m`
       `https://www.youtube.com/watch?v=abc`
- *  - Instagram (`instagram.com` and any subdomain): everything from the first `?` or `#` is dropped,
-    along with the `/` immediately in front of it, so the last path segment is never lost.
+ *  - Instagram (`instagram.com` and any subdomain) and Spotify (`open.spotify.com`): everything from
+ *    the first `?` or `#` is dropped, along with the `/` immediately in front of it, so the last path
+ *    segment is never lost.
  *      `https://www.instagram.com/reel/Dd-b_iHsTLv/?stkn=MWU0a2EzdXFqdnI2bw==`
  *      `https://www.instagram.com/reel/Dd-b_iHsTLv`
  *      `https://www.instagram.com/?stkn=MWU0a2EzdXFqdnI2bw==`
  *      `https://www.instagram.com`
+ *      `https://open.spotify.com/track/4lX2Guk3bdPKPovW5qgemu?si=VobnIlKyRDGm-uCNJgrh6A&utm_source=copy-link`
+ *      `https://open.spotify.com/track/4lX2Guk3bdPKPovW5qgemu`
+ *  - X (`x.com`, `twitter.com` and any subdomain): keeps only `q`, which carries a search, and drops
+ *    every other parameter (`s`, `t`, `a`, `ref_src`, ...) plus the fragment, so a status link keeps
+ *    working.
+ *      `https://x.com/kmendoncafilho/status/2120922560497955245?a=HhksLjlTuFCRRohPwro&s=19`
+ *      `https://x.com/kmendoncafilho/status/2120922560497955245`
+ *      `https://x.com/search?q=openai&src=typed_query`
+ *      `https://x.com/search?q=openai`
  *
  * Anything else - other hosts, bare domains, e-mail addresses, plain text - is left untouched.
  * Punctuation that merely closes a sentence (`https://youtu.be/abc?si=1).`) stays outside the link.
@@ -27,9 +37,14 @@ object LinkSanitizer {
     private val URL = Regex("""https?://[^\s<>"'`]+""", RegexOption.IGNORE_CASE)
     private val YOUTUBE_HOSTS = setOf("youtube.com", "youtu.be")
     private val INSTAGRAM_HOSTS = setOf("instagram.com")
+    private val SPOTIFY_HOSTS = setOf("open.spotify.com")
+    private val X_HOSTS = setOf("x.com", "twitter.com")
 
     /** YouTube query parameters that carry the resource itself; the rest is referral noise. */
     private val YOUTUBE_RESOURCE_PARAMS = setOf("v", "list")
+
+    /** X query parameters that carry the resource itself (`q` is the search term). */
+    private val X_RESOURCE_PARAMS = setOf("q")
 
     /** Characters that start the query/fragment, i.e. the referral payload. */
     private val QUERY_OR_FRAGMENT = charArrayOf('?', '#')
@@ -74,8 +89,10 @@ object LinkSanitizer {
         val (url, trailingPunctuation) = splitTrailingPunctuation(rawUrl)
         val host = hostOf(url)
         val sanitized = when {
-            host.isOneOf(YOUTUBE_HOSTS) -> url.stripYouTubeReferral()
-            host.isOneOf(INSTAGRAM_HOSTS) -> url.stripInstagramSuffix()
+            host.isOneOf(YOUTUBE_HOSTS) -> url.keepOnlyQueryParams(YOUTUBE_RESOURCE_PARAMS)
+            host.isOneOf(X_HOSTS) -> url.keepOnlyQueryParams(X_RESOURCE_PARAMS)
+            host.isOneOf(INSTAGRAM_HOSTS) -> url.stripQueryAndFragment()
+            host.isOneOf(SPOTIFY_HOSTS) -> url.stripQueryAndFragment()
             else -> url
         }
         return sanitized + trailingPunctuation
@@ -86,16 +103,16 @@ object LinkSanitizer {
         domains.any { this == it || endsWith(".$it") }
 
     /**
-     * Keeps only the parameters YouTube needs to open the link (`v` for `/watch`, `list` for
-     * playlists) and drops the rest - `si`, `feature`, `pp`, `t`, ... - along with the fragment.
+     * Keeps only the parameters needed to open the link - `v` and `list` on YouTube, `q` on X - and
+     * drops the rest (`si`, `feature`, `pp`, `t`, ...) along with the fragment.
      */
-    private fun String.stripYouTubeReferral(): String {
+    private fun String.keepOnlyQueryParams(resourceParams: Set<String>): String {
         val queryStart = indexOf('?')
         if (queryStart < 0) return substringBefore('#')
 
         val kept = substring(queryStart + 1).substringBefore('#')
             .split('&')
-            .filter { it.substringBefore('=') in YOUTUBE_RESOURCE_PARAMS }
+            .filter { it.substringBefore('=') in resourceParams }
         return if (kept.isEmpty()) {
             substring(0, queryStart)
         } else {
@@ -103,7 +120,7 @@ object LinkSanitizer {
         }
     }
 
-    private fun String.stripInstagramSuffix(): String {
+    private fun String.stripQueryAndFragment(): String {
         val payload = indexOfFirst { it in QUERY_OR_FRAGMENT }
         if (payload < 0) return this
 
